@@ -2,7 +2,7 @@
 
 **Sources.**
 - **[RULE]:** IA Board Decision 25/2014, Financial Regulations for Insurance Companies (S1-S4). Decision 26/2014 is the takaful twin with the same architecture.
-- **[TEMPLATE]:** IA Financial Reporting eForms v1.7 and its User Instructions. Factors were verified against the v1.7 workbook formulas in Oct 2026.
+- **[TEMPLATE]:** IA Financial Reporting eForms v1.7 and its User Instructions. Factors were verified against the v1.7 workbook formulas in Oct 2026, and the aggregation rules against a filed Q3 2026 eForm (Nov 2026; anonymised check case in file 14).
 - **VERIFY** which eForms version the company currently files before relying on a factor.
 
 ## 1. Architecture [RULE]
@@ -67,8 +67,8 @@ Segments: Individual, Group, and Non-proportional assumed.
 |---|---|
 | Premium risk | gross written premium (last 12 months) × **max(net/gross, 50%)** × 5% (non-proportional assumed: 15%) |
 | Reserve risk | gross technical provisions × **max(net/gross, 50%)** × 5% (non-proportional assumed: 20%) |
-| Premium-reserve correlation; between segments | 0.5; 0.5 |
-| Catastrophe | **net written premium × (1% mass accident + 1% accident concentration + 2% pandemic)** for UAE business. Higher factors for GCC, MENA and rest of world; regions combined by sum of squares |
+| Premium-reserve correlation; between segments | 0.5 per segment, then segments combined with the line correlation matrix (0.5 between health segments) |
+| Catastrophe | **net written premium × √(mass accident² + accident concentration² + pandemic²)**. UAE factors 1% / 1% / 2% give an **effective 2.45%** (not the 4% straight sum). GCC 1.5 / 1.1 / 2 → 2.73%; MENA 2 / 1.2 / 3 → 3.80%; rest of world 2 / 2 / 4 → 4.90%. Regions combined by sum of squares. Verified on a filed Q3 2026 eForm (file 14) |
 | Lapse | 40% × expected profit in future business, with the profit ratio capped at 25% |
 | Within-health correlations | premium/reserve with cat 0.25; lapse 0 |
 
@@ -78,6 +78,8 @@ Segments: Individual, Group, and Non-proportional assumed.
 - The only health SCR item that keeps falling with cession is catastrophe, because it is on net premium.
 
 ### SM-2(NL) Non-life underwriting
+- **Catastrophe [TEMPLATE, verified on a filed eForm]:** NWP × √(natural cat² + non-proportional property² + man-made² + other²). UAE 1% / 1.5% / 1% / 0.5% → **effective 2.12%**; GCC 1.2 / 1 / 1 / 0.6 → 1.95%; MENA 1.5 / 1 / 1.5 / 0.7 → 2.45%; rest of world 2 / 1.5 / 2 / 1 → 3.35%.
+- **Segment diversification is material:** in the file 14 case, premium basis 40.3 and reserve basis 34.9 would give 65.2 if combined only at 0.5; the template's segment-by-segment aggregation gives 48.8.
 Same structure as health.
 - **Net/gross floors:** 50% for fire, motor, liability and miscellaneous; 25% for marine, aviation, engineering and energy.
 - **Premium factors:**
@@ -139,10 +141,11 @@ Correlations:
 
 ### SM-5 Operational risk
 - **Charge:** the higher of:
-  - 5% × gross earned premium; and
-  - technical-provision factors: 3% non-life, 0.5% life, 3% health.
-- **Growth load:** added where premium growth exceeds 20%. v1.7 added limits to the growth component.
+  - premium part: 5% × gross earned premium (excluding unit-linked); and
+  - technical-provision part: 3% non-life, 0.5% life, 3% health, on **current** gross technical provisions.
+- **Growth load [TEMPLATE, verified on a filed eForm]:** factor × max(0, current basis − 1.2 × prior-year basis), added to each part. Exact on the earned-premium and life technical-provision lines; the health technical-provision line of the file 14 case did not reconcile exactly, so treat that line as approximate.
 - **Cap:** 30% of BSCR.
+- **Add-on after the cap:** 2% × other operating expenses is added outside the cap (file 14: 0.3 × 108.08 + 0.08 = 32.50). The 2% line on other operating income was not added in the filed case.
 - **Calculated on gross figures,** so reinsurance does not reduce it.
 
 ### SM-6 Minimum Guarantee Fund
@@ -152,7 +155,13 @@ Correlations:
   - Marine, aviation, engineering and energy 31-36%.
   - v1.7 moved health into this section and added all-business rows based on the top 5 segments.
 - **Life:** net sum at risk × 0.2-0.4%, minimum AED 1-1.5m.
-- **MGF = max(sum of the above, ⅓ × SCR).**
+- **Build [TEMPLATE, verified on a filed eForm]:** the lower of
+  - (a) the sum over lines of max(NEP × factor, minimum); and
+  - (b) total NEP × the NEP-weighted factor of the top 5 lines by NEP, with a minimum equal to the sum of the top-5 minimums.
+  - In file 14, (a) is 151.2 and (b) is 486.1 × 26.72% = 129.9, so (b) applies.
+- **NEP** = net written premium (12 months) + opening UPR − closing UPR, by line.
+- **Units:** minimums are in full AED (3,000,000 / 5,000,000 / 7,000,000). The eForm header says "000's", but the cells hold full AED.
+- **MGF = max(non-life + life result, ⅓ × SCR).**
 - **It runs on NET premium with no floor**, so quota share reduces MGF dirham for dirham at the line factor.
 
 ### REINS-2 Admissibility of reinsurance receivables (aging from invoice date)
@@ -271,14 +280,14 @@ Unit-linked is excluded from this requirement.
 - **Premium risk** = 400 × max(0.40, 0.50) × 5% = **10.0**.
 - **Reserve risk** = 150 × 0.50 × 5% = **3.75**.
 - **Premium and reserve combined** = √(10² + 3.75² + 2×0.5×10×3.75) = √151.56 = **12.31**.
-- **Catastrophe** = 160 × 4% = **6.40**.
-- **Health underwriting** = √(12.31² + 6.40² + 2×0.25×12.31×6.40) = √231.9 = **15.23**.
+- **Catastrophe** = 160 × 2.45% = **3.92** (perils combined by root-sum-square).
+- **Health underwriting** = √(12.31² + 3.92² + 2×0.25×12.31×3.92) = √191.0 = **13.82**.
 - **MGF (health)** = 160 × 26% = **41.6**.
 
 **Same company at 50% retention:**
 - premium and reserve risk are unchanged (floor), so still 12.31;
-- catastrophe = 200 × 4% = 8.0;
-- health underwriting = **16.27** (+1.04);
+- catastrophe = 200 × 2.45% = 4.90;
+- health underwriting = **14.34** (+0.52);
 - **MGF = 200 × 26% = 52.0 (+10.4)**.
 
 **Reading [INTERP]:**

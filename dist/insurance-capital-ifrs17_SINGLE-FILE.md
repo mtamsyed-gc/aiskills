@@ -1,7 +1,7 @@
 ---
 name: insurance-capital-ifrs17
 description: Use for any question on how prudential solvency regulation and IFRS 17 affect an insurer or takaful operator, its capital position, its published accounts, or a reinsurance / structured-solution decision. Also covers rating-agency capital models (S&P, AM Best), a reinsurance structures atlas (48 structures, 31 clauses), risk-transfer tests (ERD, 10-10, 1-in-200) and worked IFRS 17 numbers. Current coverage - UAE onshore (CBUAE) and Qatar Financial Centre (QFCRA PINS, MCR/SRR risk-based capital, INS600/INS610 return). Saudi Arabia (KSA) is NOT covered here: it is the separate skill ksa-rbc-capital. Other jurisdictions (onshore Qatar QCB, ...) are added as overlays.
-version: 1.3.0 (13 Nov 2026) - KSA content removed and moved to the separate skill ksa-rbc-capital (file 02 now compares UAE and Qatar QFC; KSA references elsewhere point to that skill). 1.2.0 (12 Nov 2026) added core files 02-06 (GCC cross-regime comparison, rating-agency capital, IFRS 17 worked numbers, structures atlas, risk-transfer worked cases); UAE layer built from the CBUAE Rulebook export of 20 Oct 2026, Decree-Law 6/2025, IA Decision 25/2014, IA eForms v1.7 and IFRS 17; QFC layer built from QFCRA PINS V20 (eff. 1 Oct 2025) and the QFCRA INS return workbook (taxonomy 2.0.0)
+version: 1.3.1 (26 Nov 2026) - UAE layer checked against a filed Q3 2026 eForm: catastrophe perils combine by root-sum-square (effective UAE health 2.45%, non-life 2.12%), SM-5 growth load and post-cap expense add-on, SM-6 top-5 build and units, eForms v1.7 confirmed as filed; new file uae/14 (anonymised worked check and tests); worked example in file 11 corrected. 1.3.0 (13 Nov 2026) - KSA content removed and moved to the separate skill ksa-rbc-capital (file 02 now compares UAE and Qatar QFC; KSA references elsewhere point to that skill). 1.2.0 (12 Nov 2026) added core files 02-06 (GCC cross-regime comparison, rating-agency capital, IFRS 17 worked numbers, structures atlas, risk-transfer worked cases); UAE layer built from the CBUAE Rulebook export of 20 Oct 2026, Decree-Law 6/2025, IA Decision 25/2014, IA eForms v1.7 and IFRS 17; QFC layer built from QFCRA PINS V20 (eff. 1 Oct 2025) and the QFCRA INS return workbook (taxonomy 2.0.0)
 ---
 
 # Insurance capital and IFRS 17 skill
@@ -34,6 +34,7 @@ Load only what the question needs. Each file stands alone.
 | `references/uae/11-uae-solvency-template.md` | UAE: MCR/SCR/MGF arithmetic, factors, own funds, admissibility, investment limits, technical provisions, breach timelines |
 | `references/uae/12-uae-reinsurance-rules.md` | UAE: Decision 23/2019, template credit by line, structured-solution screening, DIFC contrast |
 | `references/uae/13-uae-ifrs17-bridge.md` | UAE: how IFRS 17 accounts relate to the regulatory basis, reading published accounts, accounting vs capital effects of reinsurance |
+| `references/uae/14-uae-worked-check.md` | UAE: checking an SCR / MGF build against a real filed eForm (anonymised Insurer U, Q3 2026); how the template actually aggregates catastrophe, operational risk and MGF; UAE load tests U1-U5 |
 | `references/uae/19-uae-source-register.md` | To cite a source, check how current a rule is, or see the open points to verify |
 | `references/qa-qfc/30-qfc-legal-framework.md` | Qatar QFC: QFC vs onshore QCB routing, who PINS capital rules cover (LLC vs branch vs captive), PINS categories, takaful and long-term funds, investment limits, ORSA/actuary, breach ladder, reporting deadlines |
 | `references/qa-qfc/31-qfc-solvency-requirements.md` | Qatar QFC: MCR/SRR arithmetic, eligible capital tiers, all Schedule 3 RBC factors, INS600/INS610 template map, worked example, template-vs-rule differences |
@@ -415,7 +416,7 @@ Other line features:
   - 31% (AED 5m): commercial fire, marine, commercial motor, inward non-proportional
   - 36% (AED 7m): aviation, engineering, energy
   - life on net sum at risk: 0.2% (group life <= 1 year), 0.25%, 0.4%
-  - Build: the lower of (sum by line with minimums) and (total NEP x weighted factor of the top 5 lines). MGF = max(non-life + life, SCR/3). VERIFY the units of the minimums.
+  - Build: the lower of (sum by line with minimums) and (total NEP x weighted factor of the top 5 lines, minimum = sum of the top-5 minimums). MGF = max(non-life + life, SCR/3). Minimums are in full AED (confirmed on a filed Q3 2026 eForm; see uae/14).
   - MGF rewards cession with no floor.
 
 ### A3 Life
@@ -428,9 +429,9 @@ Other line features:
 
 ### A4 Catastrophe
 - **UAE:** factor x NWP by location of risk; cat XoL barely counts.
-  - Health: UAE 4%, GCC 4.6%, MENA 6.2%, rest of world 8%.
+  - Health: UAE 4%, GCC 4.6%, MENA 6.2%, rest of world 8% (sums of the peril factors). Perils combine by root-sum-square, so the effective rates are UAE 2.45%, GCC 2.73%, MENA 3.80%, RoW 4.90%.
   - Group life: UAE 2% up to 4%.
-  - Non-life: UAE 4%, GCC 3.8%, MENA 4.7%, rest of world 6.5%.
+  - Non-life: UAE 4%, GCC 3.8%, MENA 4.7%, rest of world 6.5% (sums). Effective after root-sum-square: UAE 2.12%, GCC 1.95%, MENA 2.45%, RoW 3.35%.
 - **QFC:** maximum event retention at 1-in-250 or longer + one reinstatement. With no cat cover, the template charges 2 x the largest per-risk retention. Cat XoL gets direct credit.
 
 ### A5 Counterparty (charge per 100 of reinsurance exposure)
@@ -448,7 +449,7 @@ Other line features:
 
 ### A6 Operational and market (headline only)
 - **Operational:**
-  - UAE: max(5% GEP, 3% TP non-life and health / 0.5% life), capped at 30% BSCR; growth load above 20%.
+  - UAE: max(5% GEP, 3% TP non-life and health / 0.5% life), each plus a growth load of factor x max(0, current - 1.2 x prior), capped at 30% BSCR; then + 2% of other operating expenses outside the cap.
   - QFC: max(2% GWP, 2% TP), capped at 15/85 of other risks.
   - All are on gross volumes. Cession only cuts operational risk once the cap binds.
 - **Market:**
@@ -500,7 +501,7 @@ At nil cession:
 
 UAE SCR flattens at 50% ceded. MGF and QFC keep falling. For each unit ceded, QFC gives back over a quarter of the relief through the reinsurance asset charge.
 
-Open items: whether eForms v1.7 is the version currently filed; QFC category mapping and group life classification. Re-date on any source change.
+Open items: QFC category mapping and group life classification. Re-date on any source change.
 
 KSA (current margin rules, 2027 risk-based capital, KSA reinsurance rules and capital credit by structure for a Saudi cedant): skill `ksa-rbc-capital`, file 28 for the structure table and files 20-27 for the RBC rules.
 
@@ -1609,7 +1610,7 @@ Sources: CB Law Arts 104-105; Regulation Regarding Takaful Insurance (in force f
 
 **Sources.**
 - **[RULE]:** IA Board Decision 25/2014, Financial Regulations for Insurance Companies (S1-S4). Decision 26/2014 is the takaful twin with the same architecture.
-- **[TEMPLATE]:** IA Financial Reporting eForms v1.7 and its User Instructions. Factors were verified against the v1.7 workbook formulas in Oct 2026.
+- **[TEMPLATE]:** IA Financial Reporting eForms v1.7 and its User Instructions. Factors were verified against the v1.7 workbook formulas in Oct 2026, and the aggregation rules against a filed Q3 2026 eForm (Nov 2026; anonymised check case in file 14).
 - **VERIFY** which eForms version the company currently files before relying on a factor.
 
 ## 1. Architecture [RULE]
@@ -1674,8 +1675,8 @@ Segments: Individual, Group, and Non-proportional assumed.
 |---|---|
 | Premium risk | gross written premium (last 12 months) × **max(net/gross, 50%)** × 5% (non-proportional assumed: 15%) |
 | Reserve risk | gross technical provisions × **max(net/gross, 50%)** × 5% (non-proportional assumed: 20%) |
-| Premium-reserve correlation; between segments | 0.5; 0.5 |
-| Catastrophe | **net written premium × (1% mass accident + 1% accident concentration + 2% pandemic)** for UAE business. Higher factors for GCC, MENA and rest of world; regions combined by sum of squares |
+| Premium-reserve correlation; between segments | 0.5 per segment, then segments combined with the line correlation matrix (0.5 between health segments) |
+| Catastrophe | **net written premium × √(mass accident² + accident concentration² + pandemic²)**. UAE factors 1% / 1% / 2% give an **effective 2.45%** (not the 4% straight sum). GCC 1.5 / 1.1 / 2 → 2.73%; MENA 2 / 1.2 / 3 → 3.80%; rest of world 2 / 2 / 4 → 4.90%. Regions combined by sum of squares. Verified on a filed Q3 2026 eForm (file 14) |
 | Lapse | 40% × expected profit in future business, with the profit ratio capped at 25% |
 | Within-health correlations | premium/reserve with cat 0.25; lapse 0 |
 
@@ -1685,6 +1686,8 @@ Segments: Individual, Group, and Non-proportional assumed.
 - The only health SCR item that keeps falling with cession is catastrophe, because it is on net premium.
 
 ### SM-2(NL) Non-life underwriting
+- **Catastrophe [TEMPLATE, verified on a filed eForm]:** NWP × √(natural cat² + non-proportional property² + man-made² + other²). UAE 1% / 1.5% / 1% / 0.5% → **effective 2.12%**; GCC 1.2 / 1 / 1 / 0.6 → 1.95%; MENA 1.5 / 1 / 1.5 / 0.7 → 2.45%; rest of world 2 / 1.5 / 2 / 1 → 3.35%.
+- **Segment diversification is material:** in the file 14 case, premium basis 40.3 and reserve basis 34.9 would give 65.2 if combined only at 0.5; the template's segment-by-segment aggregation gives 48.8.
 Same structure as health.
 - **Net/gross floors:** 50% for fire, motor, liability and miscellaneous; 25% for marine, aviation, engineering and energy.
 - **Premium factors:**
@@ -1746,10 +1749,11 @@ Correlations:
 
 ### SM-5 Operational risk
 - **Charge:** the higher of:
-  - 5% × gross earned premium; and
-  - technical-provision factors: 3% non-life, 0.5% life, 3% health.
-- **Growth load:** added where premium growth exceeds 20%. v1.7 added limits to the growth component.
+  - premium part: 5% × gross earned premium (excluding unit-linked); and
+  - technical-provision part: 3% non-life, 0.5% life, 3% health, on **current** gross technical provisions.
+- **Growth load [TEMPLATE, verified on a filed eForm]:** factor × max(0, current basis − 1.2 × prior-year basis), added to each part. Exact on the earned-premium and life technical-provision lines; the health technical-provision line of the file 14 case did not reconcile exactly, so treat that line as approximate.
 - **Cap:** 30% of BSCR.
+- **Add-on after the cap:** 2% × other operating expenses is added outside the cap (file 14: 0.3 × 108.08 + 0.08 = 32.50). The 2% line on other operating income was not added in the filed case.
 - **Calculated on gross figures,** so reinsurance does not reduce it.
 
 ### SM-6 Minimum Guarantee Fund
@@ -1759,7 +1763,13 @@ Correlations:
   - Marine, aviation, engineering and energy 31-36%.
   - v1.7 moved health into this section and added all-business rows based on the top 5 segments.
 - **Life:** net sum at risk × 0.2-0.4%, minimum AED 1-1.5m.
-- **MGF = max(sum of the above, ⅓ × SCR).**
+- **Build [TEMPLATE, verified on a filed eForm]:** the lower of
+  - (a) the sum over lines of max(NEP × factor, minimum); and
+  - (b) total NEP × the NEP-weighted factor of the top 5 lines by NEP, with a minimum equal to the sum of the top-5 minimums.
+  - In file 14, (a) is 151.2 and (b) is 486.1 × 26.72% = 129.9, so (b) applies.
+- **NEP** = net written premium (12 months) + opening UPR − closing UPR, by line.
+- **Units:** minimums are in full AED (3,000,000 / 5,000,000 / 7,000,000). The eForm header says "000's", but the cells hold full AED.
+- **MGF = max(non-life + life result, ⅓ × SCR).**
 - **It runs on NET premium with no floor**, so quota share reduces MGF dirham for dirham at the line factor.
 
 ### REINS-2 Admissibility of reinsurance receivables (aging from invoice date)
@@ -1878,14 +1888,14 @@ Unit-linked is excluded from this requirement.
 - **Premium risk** = 400 × max(0.40, 0.50) × 5% = **10.0**.
 - **Reserve risk** = 150 × 0.50 × 5% = **3.75**.
 - **Premium and reserve combined** = √(10² + 3.75² + 2×0.5×10×3.75) = √151.56 = **12.31**.
-- **Catastrophe** = 160 × 4% = **6.40**.
-- **Health underwriting** = √(12.31² + 6.40² + 2×0.25×12.31×6.40) = √231.9 = **15.23**.
+- **Catastrophe** = 160 × 2.45% = **3.92** (perils combined by root-sum-square).
+- **Health underwriting** = √(12.31² + 3.92² + 2×0.25×12.31×3.92) = √191.0 = **13.82**.
 - **MGF (health)** = 160 × 26% = **41.6**.
 
 **Same company at 50% retention:**
 - premium and reserve risk are unchanged (floor), so still 12.31;
-- catastrophe = 200 × 4% = 8.0;
-- health underwriting = **16.27** (+1.04);
+- catastrophe = 200 × 2.45% = 4.90;
+- health underwriting = **14.34** (+0.52);
 - **MGF = 200 × 26% = 52.0 (+10.4)**.
 
 **Reading [INTERP]:**
@@ -2122,11 +2132,84 @@ Estimates from published IFRS 17 accounts carry a reconciliation plug. Calibrate
 9. Applying DIFC (DFSA) rules to onshore companies, or the reverse.
 
 
+<!-- ===== FILE: references/uae/14-uae-worked-check.md ===== -->
+
+# UAE layer: worked check on a filed eForm (CBUAE eForms v1.7)
+
+Layer file 14, added 26 Nov 2026. The rules below were re-derived from a real, completed filing for the quarter ending 30 Sep 2026. The figures are **anonymised as "Insurer U"**: a composite UAE insurer (motor-led P&C, group medical, minimal group life). Never name the company, or guess its name.
+
+All amounts are in AED m. The eForm cover label says "000's", but the cells hold full AED, and minimums are entered as 3,000,000 etc.
+
+Use this file to: sanity-check any UAE SCR or MGF build against a real filing; answer "how does the template actually compute X"; and run the load tests in §3.
+
+## 1. How the template computes (verified on the filing)
+1. **Catastrophe perils combine by root-sum-square, not by straight sum.**
+   - Health, UAE: √(1%² + 1%² + 2%²) = **2.45%** of net written premium (not 4%).
+   - Non-life, UAE: √(1%² + 1.5%² + 1%² + 0.5%²) = **2.12%** (not 4%).
+   - Regions then combine by sum of squares.
+2. **Underwriting aggregation:** premium and reserve risk combine per segment at 0.5, then across segments with the line correlation matrix (0.25 / 0.5). The result sits well below a premium–reserve-only combination of the totals.
+3. **Operational risk (SM-5):**
+   - The higher of: premium part = 5% × gross earned premium; or technical-provision part = 3% non-life + 0.5% life + 3% health, on current gross technical provisions.
+   - **Growth load** = factor × max(0, current basis − 1.2 × prior-year basis), added to each part.
+   - Cap at 30% × BSCR.
+   - **Then add 2% × other operating expenses outside the cap.** In the filing, the 2% on other operating income was not added.
+   - Calculated on gross figures, so reinsurance gives no relief.
+4. **MGF (SM-6) build** = MIN of:
+   - (a) the sum over lines of MAX(net earned premium × factor, minimum);
+   - (b) total net earned premium × the net-earned-premium-weighted factor of the top-5 lines, with a minimum equal to the sum of the top-5 minimums.
+   - Then MGF = MAX(result, SCR / 3).
+   - Net earned premium = net written premium (12 months) + opening UPR − closing UPR.
+5. **Subordinated liabilities** count toward BOF only up to (MCR − net admissible assets); the excess becomes AOF.
+6. **Interest rate risk** is the fall in net asset value under shocked asset and liability cash-flow buckets. It is not a factor.
+7. **eForms v1.7** is the version being filed for 2026 quarters.
+
+## 2. Check case: Insurer U, 30 Sep 2026 (AED m)
+Inputs (gross / net, last 12 months):
+- **Health (group plus PA):**
+  - Gross written premium 300.9 / net 140.4 (net/gross 46.6%).
+  - Gross technical provisions 180.2 / net 79.1.
+  - Expected future profit 5.76.
+- **Non-life:**
+  - Gross written premium 517.9 / net 430.4. Motor comprehensive 219.8 / 198.3; TPL 131.1 / 131.1; commercial motor 53.8 / 53.8; commercial fire 41.0 / 17.5; other lines 72.2 / 29.7.
+  - Gross technical provisions 469.9 / net 354.5.
+  - Expected future profit 29.14.
+- **Earned premium (gross, excluding unit-linked):** 716.8, against 548.3 the prior year.
+- **Assets:**
+  - Listed UAE equity 114.7.
+  - Developed real estate 83.7.
+  - Cash at banks 144.4.
+  - Receivables: 99.4 within 3 months, 35.4 over 3 months.
+  - Reinsurance recoverables 207.3, mostly rated AA–A.
+- **Total net earned premium:** 486.1. Top 5 lines by net earned premium: 457.5.
+
+Expected outputs (LenAI should reproduce them within ±0.1):
+| Module | Value |
+|---|---|
+| Health premium & reserve 10.51; cat 3.44; lapse 2.30 → **Health UW** | **12.07** |
+| Non-life premium & reserve 48.80; cat 9.13; lapse 11.66 → **Non-life UW** | **53.14** |
+| Life UW | 0.03 |
+| Market (equity 22.57, real estate 16.74, interest rate 15.45, concentration 6.37, currency 2.83) | **48.25** |
+| Credit (receivables 46.81, of which over 3 months 31.89; reinsurers 0.28; banks 0.26) | **46.82** |
+| **BSCR** | **108.08** |
+| Operational: premium part 35.84 + growth 2.94 = 38.78 → cap 32.42 + 0.08 expenses | **32.50** |
+| **SCR** | **140.58** |
+| MGF: (a) 151.2; (b) 486.1 × 26.72% = 129.9 → MIN = 129.9; SCR/3 = 46.9 | **129.88** |
+| BOF (admissible assets less liabilities; IFRS equity 128.9) | **29.76** |
+| Coverage: SCR / MGF / MCR (AED 100m) | **21% / 23% / 30%** |
+
+## 3. Load tests U1-U5 (run in a new chat after upload)
+**U1.** Why is Insurer U's health premium and reserve charge almost unchanged if it retains 50% instead of 46.6%? *(The 50% floor already applies on premium.)* What happens to its MGF? *(It rises by about 26% of the extra net earned premium.)*
+**U2.** What does collecting 10m of receivables older than 3 months save? *(About 7.5m of receivables charge (90% → 15%), before diversification.)*
+**U3.** Which test binds once SCR falls below about 130m? *(MGF.)*
+**U4.** What is the effective UAE health catastrophe rate, and why? *(2.45%, because the perils combine by root-sum-square.)*
+**U5.** Why does the reinsurance panel's rating barely move Insurer U's SCR? *(PDs are 0.002–0.05% for A and above on 50% of recoverables. The charge is 0.28m on 207m of recoverables.)*
+
+
 <!-- ===== FILE: references/uae/19-uae-source-register.md ===== -->
 
 # UAE layer: source register and open verification points
 
-UAE layer version 1.0, compiled 6 Nov 2026.
+UAE layer version 1.1, compiled 6 Nov 2026; updated 26 Nov 2026 from a filed Q3 2026 eForm (file 14).
 
 ## Primary sources used
 | # | Source | Date / version | Used for |
@@ -2134,15 +2217,17 @@ UAE layer version 1.0, compiled 6 Nov 2026.
 | S1 | Federal Decree-Law No. 6 of 2025 (CB Law), English translation | Issued 8 Sep 2025; in force 16 Sep 2025 | Arts 2, 61, 69-70, 78-105, 120-128, 140-144, 168, 183-185 |
 | S2 | CBUAE Rulebook, insurance section, full export | Retrieved 20 Oct 2026 | In-force status and effective dates of all instruments; text of Decision 23/2019, Decision 14/2018, Decision 22/2017, Decision 49/2019, C 5/2023, Circulars 24/25 of 2022, Takaful Regulation 2026 and Standards, C 4/2026 |
 | S3 | IA Board Decision 25/2014, Financial Regulations for Insurance Companies (CBUAE_EN_1087) | 28 Dec 2014 | Sections 1-4 and 7, all Addendums |
-| S4 | IA Financial Reporting eForms, User Instructions v1.7, and the v1.7 workbook formulas | IA era (VERIFY current version) | SM-1 to SM-6 factors, REINS-2 admissibility, takaful commission rule, eForm list |
+| S4 | IA Financial Reporting eForms, User Instructions v1.7, and the v1.7 workbook formulas | v1.7 confirmed as the version filed for Q3 2026 (30 Sep 2026 filing reviewed 26 Nov 2026) | SM-1 to SM-6 factors, REINS-2 admissibility, takaful commission rule, eForm list |
 | S5 | IFRS 17 Insurance Contracts, including the 2020 amendments | Effective 1 Jan 2023 | Core file 00; paras 65, 66A-66B, 86 etc. |
 | S6 | Milliman, "UAE Insurance Industry Update: Preliminary 2023" (Apr 2024), summarising CBUAE notice 6163 of 15 Dec 2023 | Apr 2024 | IFRS 17 vs regulatory reporting basis; ORSA; recovery plans |
 | S7 | Hadef & Partners, CB Law 2026 developments | 2026 | In-force date (16 Sep 2025) and the September 2026 conformity deadline; list of 2026 regulations |
 | S8 | DFSA Prudential Insurance Business module (PIN) | Version held in the project | DIFC contrast only |
 | S9 | EU Delegated Regulation 2015/35, Arts 208-215 | — | Risk-mitigation principles borrowed for the risk-transfer memo |
+| S10 | A completed CBUAE eForm v1.7 (composite insurer, quarter ending 30 Sep 2026), anonymised | Reviewed 26 Nov 2026 | Re-derived: catastrophe root-sum-square, segment aggregation, SM-5 growth load and post-cap expense add-on, SM-6 top-5 build and units, sub-liability limit; check case in file 14 |
 
 ## Open points to VERIFY before relying on them in client work
-1. **eForms version.** Is v1.7 still the filed version, or has the CBUAE issued a later template? Factors may have changed.
+1. **eForms version.** RESOLVED (26 Nov 2026): v1.7 is the version being filed for Q3 2026 (S10). Re-check if the CBUAE issues a new template.
+1a. **SM-5 health technical-provision growth line** did not reconcile exactly to factor × (TP − 1.2 × prior TP) in the S10 filing. Treat it as approximate.
 2. **IFRS 17 and the regulatory basis.** Has any CBUAE notice after Dec 2023 moved the regulatory returns or the solvency template to IFRS 17?
 3. **New solvency regime.** CB Law Art 70 empowers the Board to set risk-based capital requirements. Watch for a replacement of Decision 25/2014 Section 2.
 4. **Unearned reinsurance commission on the regulatory balance sheet.** This decides whether QS or UPR commissions create day-1 BOF.

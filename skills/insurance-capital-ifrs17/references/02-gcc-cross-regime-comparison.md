@@ -62,7 +62,7 @@ Other line features:
   - 31% (AED 5m): commercial fire, marine, commercial motor, inward non-proportional
   - 36% (AED 7m): aviation, engineering, energy
   - life on net sum at risk: 0.2% (group life <= 1 year), 0.25%, 0.4%
-  - Build: the lower of (sum by line with minimums) and (total NEP x weighted factor of the top 5 lines). MGF = max(non-life + life, SCR/3). VERIFY the units of the minimums.
+  - Build: the lower of (sum by line with minimums) and (total NEP x weighted factor of the top 5 lines, minimum = sum of the top-5 minimums). MGF = max(non-life + life, SCR/3). Minimums are in full AED (confirmed on a filed Q3 2026 eForm; see uae/14).
   - MGF rewards cession with no floor.
 
 ### A3 Life
@@ -75,9 +75,9 @@ Other line features:
 
 ### A4 Catastrophe
 - **UAE:** factor x NWP by location of risk; cat XoL barely counts.
-  - Health: UAE 4%, GCC 4.6%, MENA 6.2%, rest of world 8%.
+  - Health: UAE 4%, GCC 4.6%, MENA 6.2%, rest of world 8% (sums of the peril factors). Perils combine by root-sum-square, so the effective rates are UAE 2.45%, GCC 2.73%, MENA 3.80%, RoW 4.90%.
   - Group life: UAE 2% up to 4%.
-  - Non-life: UAE 4%, GCC 3.8%, MENA 4.7%, rest of world 6.5%.
+  - Non-life: UAE 4%, GCC 3.8%, MENA 4.7%, rest of world 6.5% (sums). Effective after root-sum-square: UAE 2.12%, GCC 1.95%, MENA 2.45%, RoW 3.35%.
 - **QFC:** maximum event retention at 1-in-250 or longer + one reinstatement. With no cat cover, the template charges 2 x the largest per-risk retention. Cat XoL gets direct credit.
 
 ### A5 Counterparty (charge per 100 of reinsurance exposure)
@@ -95,7 +95,7 @@ Other line features:
 
 ### A6 Operational and market (headline only)
 - **Operational:**
-  - UAE: max(5% GEP, 3% TP non-life and health / 0.5% life), capped at 30% BSCR; growth load above 20%.
+  - UAE: max(5% GEP, 3% TP non-life and health / 0.5% life), each plus a growth load of factor x max(0, current - 1.2 x prior), capped at 30% BSCR; then + 2% of other operating expenses outside the cap.
   - QFC: max(2% GWP, 2% TP), capped at 15/85 of other risks.
   - All are on gross volumes. Cession only cuts operational risk once the cap binds.
 - **Market:**
@@ -147,6 +147,6 @@ At nil cession:
 
 UAE SCR flattens at 50% ceded. MGF and QFC keep falling. For each unit ceded, QFC gives back over a quarter of the relief through the reinsurance asset charge.
 
-Open items: whether eForms v1.7 is the version currently filed; QFC category mapping and group life classification. Re-date on any source change.
+Open items: QFC category mapping and group life classification. Re-date on any source change.
 
 KSA (current margin rules, 2027 risk-based capital, KSA reinsurance rules and capital credit by structure for a Saudi cedant): skill `ksa-rbc-capital`, file 28 for the structure table and files 20-27 for the RBC rules.
